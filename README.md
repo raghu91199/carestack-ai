@@ -10,6 +10,7 @@ Everything runs locally with open-source models through Ollama: no API keys, no 
 |---|---|---|
 | 1 | Benchmarked local LLMs from Python | `day01_hello_llm.py` |
 | 2 | CLI chatbot with conversation memory | `day02_chatbot.py` |
+| 3 | Tokenizer playground: how text is split, and why it matters | `day03_tokenizer_playground.py` |
 
 ## Day 1: first local LLM
 
@@ -31,14 +32,35 @@ Key idea: the LLM has no memory. The script keeps the conversation in a Python l
 
 Commands: `/history` shows exactly what is sent to the model, `/reset` clears memory, `/bye` exits.
 
+## Day 3: tokenization
+
+Splits sample texts into tokens with `tiktoken` and compares the result with the token count Ollama reports for `qwen2.5:1.5b`.
+
+The models never see words or letters, only token IDs. Cost, speed and context limits are all counted in tokens.
+
+Findings from my run:
+
+| Text | Characters | Tokens | Chars/token |
+|---|---|---|---|
+| Hindi sentence | 21 | 23 | 0.9 |
+| [English: "The patient has a high fever."] | [fill in] | [fill in] | [fill in] |
+| [Drug names / jargon] | [fill in] | [fill in] | [fill in] |
+
+- Common English words stay as single tokens. Drug names and clinical jargon are split into many small pieces.
+- The Hindi sentence produced more tokens than characters, so the same message costs more and takes up more of the context window.
+- tiktoken and Ollama's own count matched for some texts but not all. Different models use different tokenizers, so count with the tokenizer of the model you will actually use.
+- `qwen2.5:1.5b` supports a 32,768-token context, but Ollama may run it with a smaller window. Mine shows [fill in from `ollama ps`].
+
 ## Setup
 
 1. Install [Ollama](https://ollama.com) and pull a model: `ollama pull qwen2.5:1.5b`
 2. Create a virtual environment and install dependencies:
-python -m venv venv
-venv\Scripts\activate
-pip install requests
-3. Run: `python day02_chatbot.py`
+   ```
+   python -m venv venv
+   venv\Scripts\activate
+   pip install requests tiktoken
+   ```
+3. Run any day's script, for example: `python day03_tokenizer_playground.py`
 
 ## Disclaimer
 
