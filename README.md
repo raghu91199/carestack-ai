@@ -43,9 +43,9 @@ Findings from my run:
 | Text | Characters | Tokens | Chars/token |
 |---|---|---|---|
 | [Hindi sentence: "मरीज को तेज बुखार है।"] | 21 | 23 | 0.9 |
-| [English: "The patient has a high fever."] | 54 | 13 | 4.9 |
+| [English: "The patient was given paracetamol for a mild headache."] | 54 | 13 | 4.9 |
 | [Drug names: "Prescribe amoxicillin 500mg TDS and omeprazole 20mg OD."] | 55 | 20 | 2.8 |
-| [jargon: ""] | 71 | 20 | 3.5 |
+| [jargon: "Patient presents with dyspnoea, tachycardia and suspected pneumothorax."] | 71 | 20 | 3.5 |
 
 - Common English words stay as single tokens. Drug names and clinical jargon are split into many small pieces.
 - The Hindi sentence produced more tokens than characters, so the same message costs more and takes up more of the context window.
