@@ -43,3 +43,18 @@ Ans. Cost: Paid APIs bill per input token and per output token.
 Q9) Why might the same sentence cost more tokens in one language than another, and why do LLMs sometimes make odd spelling or counting mistakes?
 Ans. Tokenizers are built from frequency in training text. Less-represented languages get split into more pieces, so they cost more and fit less in the window.
      The model sees the token IDs, not letteers. So "how many r's in strawberry" asks about something it can't directly see. Numbers and drug names also get split at arbitrary points, which hurts exact copying and arithmetic.
+
+Q10 - Q12 => day04_embeddings
+
+Q10) What is an embedding, and what does "close" mean?
+Ans. An embedding is a fixed-length list of decimals (384 numbers here) that a model produces for a piece of text. It's positioned so that similar meanings get vectors pointing in similar directions. Token IDs are arbitrary labels, so ID 500 isn't "near" ID 501 in meaning. In an embedding, position carries meaning. "Close" means a small angle between two vectors, which is a high cosine similarity: 1 means the same direction and about 0 means unrelated. Evidence from my run: "exhausted and needing water" scored 0.496 against the diabetes sentence with almost no shared words, while the France query scored about 0.05 against everything.
+
+Q11) Why compare by angle, not length?
+Ans. Cosine similarity is (a·b) / (|a||b|), the cosine of the angle between the vectors. Direction carries the meaning. In some models, length reflects things unrelated to topic, and dividing by the lengths removes that. Two vectors pointing the same way score exactly 1 even if one is three times longer. If vectors are scaled to length 1, cosine equals the plain dot product, which is why vector databases can search quickly with dot products.
+
+Q12) Why does semantic search work, and how does it fail?
+Ans. The model was trained so that related meanings land close together, so "exhausted" sits near "tiredness" and "needing to drink water" near "thirst". It fails in these ways:
+	1. It always returns the nearest items, even when nothing is relevant. In my run the third result was noise in every relevant query, and the France query returned three results anyway. The fix is a minimum-score cutoff.
+	2. Scores aren't probabilities. A good match here was only 0.46 to 0.62, so "good" depends on the model and has to be calibrated on data.
+	3. It is language-limited. My Hindi query scored at noise level because the model is built mainly for English.
+	4. Expected but not yet tested: weakness on negation and on exact terms like drug names and doses. Day 9 (hybrid keyword + vector search) addresses the second.
